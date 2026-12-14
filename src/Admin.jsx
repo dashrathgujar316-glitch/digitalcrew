@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import './Admin.css'
+import './admin.css'
 
 const emptyForm = {
   title: '',
