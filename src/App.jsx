@@ -1,12 +1,39 @@
-
+import { useEffect, useState } from "react";
 import "./App.css";
+import { supabase } from "./supabase";
 
 function App() {
+  const [projects, setProjects] = useState([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
+  const [projectError, setProjectError] = useState("");
+
+  useEffect(() => {
+    async function fetchProjects() {
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Projects fetch error:", error.message);
+        setProjectError("Projects load nahi ho paaye. Please try again later.");
+      } else {
+        setProjects(data || []);
+      }
+
+      setLoadingProjects(false);
+    }
+
+    fetchProjects();
+  }, []);
+
   return (
     <div className="website">
       {/* Navbar */}
       <nav className="navbar">
-        <h2 className="logo">Digital<span>Crew.</span></h2>
+        <h2 className="logo">
+          Digital<span>Crew.</span>
+        </h2>
 
         <div className="nav-links">
           <a href="#home">Home</a>
@@ -16,7 +43,9 @@ function App() {
           <a href="#about">About</a>
         </div>
 
-        <a href="#contact" className="nav-btn">Let's Talk ↗</a>
+        <a href="#contact" className="nav-btn">
+          Let's Talk ↗
+        </a>
       </nav>
 
       {/* Hero */}
@@ -37,8 +66,12 @@ function App() {
         </p>
 
         <div className="hero-buttons">
-          <a href="#projects" className="primary-btn">Explore Our Work ↗</a>
-          <a href="#contact" className="secondary-btn">Contact Us</a>
+          <a href="#projects" className="primary-btn">
+            Explore Our Work ↗
+          </a>
+          <a href="#contact" className="secondary-btn">
+            Contact Us
+          </a>
         </div>
 
         <div className="hero-bottom">
@@ -51,7 +84,9 @@ function App() {
       {/* Services */}
       <section className="section" id="services">
         <p className="tag">WHAT WE DO</p>
-        <h2>Our <span>Services</span></h2>
+        <h2>
+          Our <span>Services</span>
+        </h2>
         <p className="section-text">
           Everything you need to build and grow your digital presence.
         </p>
@@ -89,120 +124,118 @@ function App() {
         </div>
       </section>
 
-      
-{/* Projects */}
-<section className="section projects" id="projects">
-  <p className="tag">OUR SELECTED WORK</p>
-  <h2>Ideas. Design. <span>Impact.</span></h2>
-  <p className="section-text">
-    We turn ambitious ideas into powerful digital experiences.
-  </p>
-
-  <div className="portfolio-grid">
-
-    <div className="portfolio-card gymos">
-      <div className="portfolio-top">
-        <span>01 / SAAS PRODUCT</span>
-        <span>↗</span>
-      </div>
-      <div className="portfolio-preview">
-        <div className="preview-window">
-          <div className="preview-header">GYMOS <span>Dashboard</span></div>
-          <div className="preview-content">
-            <div className="preview-sidebar"></div>
-            <div className="preview-main">
-              <div className="preview-box"></div>
-              <div className="preview-box"></div>
-              <div className="preview-box"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <h3>GYMOS — Gym Management</h3>
-      <p>A modern SaaS dashboard concept for fitness businesses.</p>
-      <div className="project-tags">
-        <span>React</span><span>SaaS</span><span>Dashboard</span>
-      </div>
-    </div>
-
-    <div className="portfolio-card commerce">
-      <div className="portfolio-top">
-        <span>02 / E-COMMERCE</span>
-        <span>↗</span>
-      </div>
-      <div className="portfolio-preview">
-        <div className="commerce-preview">
-          <div className="commerce-circle">C.</div>
-          <h2>COMMERCE<span>X</span></h2>
-          <p>THE FUTURE OF SHOPPING</p>
-          <div className="commerce-line"></div>
-        </div>
-      </div>
-      <h3>CommerceX — Online Store</h3>
-      <p>A concept online shopping experience with a clean interface.</p>
-      <div className="project-tags">
-        <span>Web Design</span><span>E-commerce</span>
-      </div>
-    </div>
-
-    <div className="portfolio-card ai-project">
-      <div className="portfolio-top">
-        <span>03 / AI AUTOMATION</span>
-        <span>↗</span>
-      </div>
-      <div className="portfolio-preview">
-        <div className="ai-preview">
-          <div className="ai-orb">✦</div>
-          <h2>AI<span>CORE</span></h2>
-          <p>INTELLIGENCE FOR BUSINESS</p>
-          <div className="ai-status">● SYSTEM ONLINE</div>
-        </div>
-      </div>
-      <h3>AICore — Business Assistant</h3>
-      <p>An AI assistant concept to simplify everyday business tasks.</p>
-      <div className="project-tags">
-        <span>Artificial Intelligence</span><span>Automation</span>
-      </div>
-    </div>
-
-  </div>
-</section>
-
+      {/* Dynamic Projects */}
       <section className="section projects" id="projects">
-        <p className="tag">OUR PORTFOLIO</p>
-        <h2>Selected <span>Projects</span></h2>
+        <p className="tag">OUR SELECTED WORK</p>
+
+        <h2>
+          Ideas. Design. <span>Impact.</span>
+        </h2>
+
         <p className="section-text">
-          A look at the digital experiences we are building.
+          We turn ambitious ideas into powerful digital experiences.
         </p>
 
-        <div className="card-grid">
-          <div className="project-card">
-            <div className="project-number">PROJECT 01</div>
-            <h3>GYMOS</h3>
-            <p>Gym management SaaS concept for modern fitness businesses.</p>
-            <span>React / SaaS / Dashboard</span>
-          </div>
+        {loadingProjects && (
+          <p className="section-text">Loading projects...</p>
+        )}
 
-          <div className="project-card">
-            <div className="project-number">PROJECT 02</div>
-            <h3>CommerceX</h3>
-            <p>Concept e-commerce experience with a modern shopping interface.</p>
-            <span>Web Design / E-commerce</span>
-          </div>
+        {projectError && (
+          <p className="section-text">{projectError}</p>
+        )}
 
-          <div className="project-card">
-            <div className="project-number">PROJECT 03</div>
-            <h3>AI Assistant</h3>
-            <p>A concept AI assistant designed to help businesses automate tasks.</p>
-            <span>AI / Automation</span>
+        {!loadingProjects && !projectError && projects.length === 0 && (
+          <div className="service-card">
+            <h3>Projects Coming Soon</h3>
+            <p>
+              We are working on exciting digital experiences.
+              Check back soon!
+            </p>
           </div>
-        </div>
+        )}
+
+        {!loadingProjects && !projectError && projects.length > 0 && (
+          <div className="portfolio-grid">
+            {projects.map((project, index) => (
+              <div className="portfolio-card" key={project.id}>
+                <div className="portfolio-top">
+                  <span>
+                    {String(index + 1).padStart(2, "0")} / PROJECT
+                  </span>
+                  <span>↗</span>
+                </div>
+
+                <div className="portfolio-preview">
+                  {project.image_url ? (
+                    <img
+                      src={project.image_url}
+                      alt={project.title}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  ) : (
+                    <div className="ai-preview">
+                      <div className="ai-orb">✦</div>
+                      <h2>
+                        DIGITAL<span>PROJECT</span>
+                      </h2>
+                      <p>BUILT BY DIGITALCREW</p>
+                    </div>
+                  )}
+                </div>
+
+                <h3>{project.title}</h3>
+
+                <p>{project.description}</p>
+
+                {project.technologies?.length > 0 && (
+                  <div className="project-tags">
+                    {project.technologies.map((technology, techIndex) => (
+                      <span key={techIndex}>{technology}</span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="hero-buttons">
+                  {project.live_url && (
+                    <a
+                      href={project.live_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="primary-btn"
+                    >
+                      Live Preview ↗
+                    </a>
+                  )}
+
+                  {project.github_url && (
+                    <a
+                      href={project.github_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="secondary-btn"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Products */}
       <section className="section" id="products">
         <p className="tag">BUILDING THE FUTURE</p>
-        <h2>Our <span>Products</span></h2>
+
+        <h2>
+          Our <span>Products</span>
+        </h2>
+
         <p className="section-text">
           We believe in building useful technology that solves real problems.
         </p>
@@ -216,134 +249,84 @@ function App() {
               products and AI-powered tools for businesses.
             </p>
           </div>
+
           <div className="product-icon">✦</div>
         </div>
       </section>
 
-      
-{/* About */}
-<section className="section about" id="about">
-  <p className="tag">ABOUT DIGITALCREW</p>
-
-  <h2>
-    We Turn Ideas Into
-    <br />
-    <span>Digital Reality.</span>
-  </h2>
-
-  <p className="section-text">
-    DigitalCrew is a digital agency and SaaS product studio
-    focused on helping businesses grow through technology,
-    creative design and intelligent automation.
-  </p>
-
-  <div className="about-grid">
-    <div className="about-main">
-      <p className="tag">OUR MISSION</p>
-      <h3>Making technology work for everyone.</h3>
-      <p>
-        Our mission is to build useful digital solutions that
-        help businesses save time, improve their operations
-        and create better customer experiences.
-      </p>
-    </div>
-
-    <div className="about-stats">
-      <div className="about-item">
-        <span>01</span>
-        <h3>Creative Thinking</h3>
-        <p>We approach every challenge with fresh ideas.</p>
-      </div>
-
-      <div className="about-item">
-        <span>02</span>
-        <h3>Smart Technology</h3>
-        <p>We use modern tools to build practical solutions.</p>
-      </div>
-
-      <div className="about-item">
-        <span>03</span>
-        <h3>Growth Focused</h3>
-        <p>We create with real business goals in mind.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
+      {/* About */}
       <section className="section about" id="about">
-        <p className="tag">WHO WE ARE</p>
-        <h2>Ideas into <span>Reality.</span></h2>
+        <p className="tag">ABOUT DIGITALCREW</p>
+
+        <h2>
+          We Turn Ideas Into
+          <br />
+          <span>Digital Reality.</span>
+        </h2>
+
         <p className="section-text">
-          DigitalCrew is a digital agency and product studio focused on
-          web development, AI automation and SaaS innovation.
-          Our mission is to help businesses use technology to grow.
+          DigitalCrew is a digital agency and SaaS product studio
+          focused on helping businesses grow through technology,
+          creative design and intelligent automation.
         </p>
+
+        <div className="about-grid">
+          <div className="about-main">
+            <p className="tag">OUR MISSION</p>
+            <h3>Making technology work for everyone.</h3>
+            <p>
+              Our mission is to build useful digital solutions that
+              help businesses save time, improve their operations
+              and create better customer experiences.
+            </p>
+          </div>
+
+          <div className="about-stats">
+            <div className="about-item">
+              <span>01</span>
+              <h3>Creative Thinking</h3>
+              <p>We approach every challenge with fresh ideas.</p>
+            </div>
+
+            <div className="about-item">
+              <span>02</span>
+              <h3>Smart Technology</h3>
+              <p>We use modern tools to build practical solutions.</p>
+            </div>
+
+            <div className="about-item">
+              <span>03</span>
+              <h3>Growth Focused</h3>
+              <p>We create with real business goals in mind.</p>
+            </div>
+          </div>
+        </div>
       </section>
 
-      
-{/* Contact */}
-<footer className="footer" id="contact">
-  <p className="tag">LET'S WORK TOGETHER</p>
-  <h2>Have an idea? Let's <span>build it.</span></h2>
-  <p>Tell us about your project. We'd love to hear from you.</p>
-
-  <form className="contact-form" onSubmit={(e) => {
-    e.preventDefault();
-    alert("Thank you! Your message has been submitted.");
-    e.target.reset();
-  }}>
-    <div className="form-row">
-      <input type="text" placeholder="Your Name" required />
-      <input type="email" placeholder="Your Email" required />
-    </div>
-
-    <input type="text" placeholder="Company / Business Name" />
-
-    <select required defaultValue="">
-      <option value="" disabled>Select a Service</option>
-      <option>Website Development</option>
-      <option>AI Automation</option>
-      <option>SaaS Development</option>
-      <option>E-commerce</option>
-      <option>Digital Marketing</option>
-      <option>Other</option>
-    </select>
-
-    <textarea placeholder="Tell us about your project..." rows="5" required />
-
-    <button type="submit" className="primary-btn">
-      Send Message ↗
-    </button>
-  </form>
-
-  <div className="footer-bottom">
-    <h3>Digital<span>Crew.</span></h3>
-    <p>© 2026 DigitalCrew. All rights reserved.</p>
-  </div>
-</footer>
-
+      {/* Contact */}
       <footer className="footer" id="contact">
-        <p className="tag">HAVE A PROJECT IN MIND?</p>
-        <h2>Let's build something <span>great.</span></h2>
-        <p>Have an idea? Let's talk about it.</p>
-        <a href="mailto:hello@digitalcrew.in" className="primary-btn">
-        <a href="mailto:hello@digitalcrew.in" className="primary-btn">
-  Get In Touch ↗
-</a>
+        <p className="tag">LET'S WORK TOGETHER</p>
 
-<a
-  href="https://wa.me/919301781535?text=Hello%20DigitalCrew!%20I%20want%20to%20discuss%20a%20project."
-  target="_blank"
-  rel="noopener noreferrer"
-  className="whatsapp-btn"
->
-  Chat on WhatsApp ↗
-</a>
+        <h2>
+          Have an idea? Let's <span>build it.</span>
+        </h2>
 
+        <p>Tell us about your project. We'd love to hear from you.</p>
+
+        <a
+          href="https://wa.me/919301781535?text=Hello%20DigitalCrew!%20I%20want%20to%20discuss%20a%20project."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="whatsapp-btn"
+        >
+          Chat on WhatsApp ↗
         </a>
 
         <div className="footer-bottom">
-          <h3>Digital<span>Crew.</span></h3>
+          <h3>
+            Digital<span>Crew.</span>
+          </h3>
+
           <p>© 2026 DigitalCrew. All rights reserved.</p>
         </div>
       </footer>
